@@ -63,15 +63,11 @@ type Plan = {
   label:       string;   // Shown in Userlist and in the Airwallex metadata
   value:       number;   // Price excl. VAT, for conversion tracking
   currency:    string;
-  duration:    { period: number; period_unit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' };   // Billing cycle, same as the price's, for reference only: never send it as subscription_data.duration, which is the subscription's total length
   opensAt?:    string;   // ISO 8601 UTC; checkouts refused before
   closesAt?:   string;   // ISO 8601 UTC; checkouts refused from this instant (omit: always open)
   successPath: string;   // Root-relative
   backPath:    string;   // Root-relative, anchored at the pricing section
 };
-
-// Only used if Airwallex ever refuses a checkout without a subscription length (see /checkout)
-const UNLIMITED_DURATION = { period: 100, period_unit: 'YEAR' };
 
 // Le Challenge des Experts à Haute Valeur: dates in Europe/Paris (CET, UTC+1 after Oct 25).
 // Quarterly from Sat Oct 31 00:00 Paris; everything closes after Mon Nov 2 23:59:59 Paris.
@@ -101,7 +97,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     closesAt:    CHALLENGE_CLOSES_AT,
     successPath: '/4dcm/le-challenge/merci/',
     backPath:    '/4dcm/le-challenge/#prix',
@@ -116,7 +111,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     opensAt:     '2026-10-30T23:00:00Z',
     closesAt:    CHALLENGE_CLOSES_AT,
     successPath: '/4dcm/le-challenge/merci/',
@@ -133,7 +127,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (accès clients, annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     successPath: '/4dcm/acces-challenge/merci/',
     backPath:    '/4dcm/acces-challenge/#prix',
   },
@@ -148,7 +141,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (accès clients, trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     successPath: '/4dcm/acces-challenge/merci/',
     backPath:    '/4dcm/acces-challenge/#prix',
   },
@@ -163,7 +155,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (retour, annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     successPath: '/4dcm/comeagain-challenge/merci/',
     backPath:    '/4dcm/comeagain-challenge/#prix',
   },
@@ -178,7 +169,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (retour, trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     successPath: '/4dcm/comeagain-challenge/merci/',
     backPath:    '/4dcm/comeagain-challenge/#prix',
   },
@@ -194,7 +184,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (nouveaux membres, annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     successPath: '/4dcm/rejoindre-challenge/merci/',
     backPath:    '/4dcm/rejoindre-challenge/#prix',
   },
@@ -209,7 +198,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Le Challenge des Experts à Haute Valeur (nouveaux membres, trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     successPath: '/4dcm/rejoindre-challenge/merci/',
     backPath:    '/4dcm/rejoindre-challenge/#prix',
   },
@@ -227,7 +215,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     opensAt:     BF_COACHING_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/offre/merci/',
     backPath:    '/4dcm/black-friday-coaching/offre/#prix',
@@ -243,7 +230,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     opensAt:     BF_COACHING_QUARTERLY_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/offre/merci/',
     backPath:    '/4dcm/black-friday-coaching/offre/#prix',
@@ -260,7 +246,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (clients, annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     opensAt:     BF_COACHING_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/clients/merci/',
     backPath:    '/4dcm/black-friday-coaching/clients/#prix',
@@ -276,7 +261,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (clients, trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     opensAt:     BF_COACHING_QUARTERLY_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/clients/merci/',
     backPath:    '/4dcm/black-friday-coaching/clients/#prix',
@@ -293,7 +277,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (retour, annuel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     opensAt:     BF_COACHING_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/retour/merci/',
     backPath:    '/4dcm/black-friday-coaching/retour/#prix',
@@ -309,7 +292,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Coaching Black Friday (retour, trimestriel)',
     value:       299,
     currency:    'EUR',
-    duration:    { period: 90, period_unit: 'DAY' },
     opensAt:     BF_COACHING_QUARTERLY_OPENS_AT,
     successPath: '/4dcm/black-friday-coaching/retour/merci/',
     backPath:    '/4dcm/black-friday-coaching/retour/#prix',
@@ -323,7 +305,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Offre Black Friday 2026 (trimestriel)',
     value:       999,
     currency:    'EUR',
-    duration:    { period: 12, period_unit: 'WEEK' },
     opensAt:     BF_2026_OPENS_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
@@ -335,7 +316,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Offre Black Friday 2026 (mensuel)',
     value:       399,
     currency:    'EUR',
-    duration:    { period: 4, period_unit: 'WEEK' },
     opensAt:     BF_2026_OPENS_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
@@ -347,7 +327,6 @@ const LIVE_PLANS: Record<string, Plan> = {
     label:       'Offre Black Friday 2026 (annuel)',
     value:       3495,
     currency:    'EUR',
-    duration:    { period: 1, period_unit: 'YEAR' },
     opensAt:     BF_2026_OPENS_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
@@ -357,10 +336,10 @@ const LIVE_PLANS: Record<string, Plan> = {
 // Sandbox deployment (ENVIRONMENT=SANDBOX): the same plans as LIVE_PLANS (same keys, labels, values and
 // pages), only the price comes from the Airwallex sandbox account, per billing cycle (the last word of the
 // plan key). Sales windows and bonus prices are not copied. To add a cycle, add it here and in LIVE_PLANS.
-const SANDBOX_CYCLES: Record<string, { priceId: string; duration: Plan['duration'] }> = {
-  yearly:    { priceId: 'pri_sgpvlwl2chnvktri22h', duration: { period: 1, period_unit: 'YEAR' } },
-  quarterly: { priceId: 'pri_sgpvjhrj5hnvosz9frg', duration: { period: 90, period_unit: 'DAY' } },
-  monthly:   { priceId: 'TODO_SANDBOX_MONTHLY_PRICE_ID', duration: { period: 4, period_unit: 'WEEK' } },   // TODO: price every 4 weeks in the Airwallex sandbox account
+const SANDBOX_CYCLES: Record<string, { priceId: string }> = {
+  yearly:    { priceId: 'pri_sgpvlwl2chnvktri22h' },
+  quarterly: { priceId: 'pri_sgpvjhrj5hnvosz9frg' },
+  monthly:   { priceId: 'TODO_SANDBOX_MONTHLY_PRICE_ID' },   // TODO: price every 4 weeks in the Airwallex sandbox account
 };
 
 const SANDBOX_PLANS: Record<string, Plan> = Object.fromEntries(
@@ -684,9 +663,7 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
     const { customer, reused } = await findOrCreateCustomer(email, firstName, plan.currency);
     const keepCustomerMetadata = reused && await hasBillingSubscription(String(customer.id));
 
-    // subscription_data is required in SUBSCRIPTION mode. Its `duration` is the total length of the subscription,
-    // not the billing cycle (that comes from the price): without one, the subscription renews until cancelled.
-    const createCheckout = (subscriptionData: Record<string, unknown>) => airwallex('POST', '/api/v1/billing/billing_checkouts/create', {
+    const checkout = await airwallex('POST', '/api/v1/billing/billing_checkouts/create', {
       request_id:                crypto.randomUUID(),
       mode:                      'SUBSCRIPTION',
       legal_entity_id:           process.env.AIRWALLEX_LEGAL_ENTITY_ID,
@@ -695,17 +672,10 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
       success_url:               SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.successPath, fields) : plan.successPath),
       back_url:                  SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.backPath, fields) : plan.backPath),
       line_items:                [plan.priceId, ...(plan.bonusPriceIds || [])].map((id) => ({ price_id: id, quantity: 1 })),
-      subscription_data:         subscriptionData,
+      // Required in SUBSCRIPTION mode, and empty on purpose: a `duration` here is the subscription's total length
+      // (the billing cycle comes from the price), so without one the subscription renews until cancelled
+      subscription_data:         {},
     });
-    let checkout: Record<string, unknown>;
-    try {
-      checkout = await createCheckout({});
-    } catch (e) {
-      // If Airwallex insists on a duration, a sale must not fail: 100 years renews for as long as a customer stays
-      if (!(e instanceof AirwallexError && e.status === 400)) throw e;
-      console.warn('Airwallex refused subscription_data without a duration; retrying with 100 years', JSON.stringify(e.detail));
-      checkout = await createCheckout({ duration: UNLIMITED_DURATION });
-    }
     if (typeof checkout.url !== 'string') throw new AirwallexError('checkout url', 200, { message: 'No url in the checkout response' });
 
     // Links the customer and checkout to the page and campaign; a failure here must not block the sale
