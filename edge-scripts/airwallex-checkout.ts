@@ -63,12 +63,15 @@ type Plan = {
   label:       string;   // Shown in Userlist and in the Airwallex metadata
   value:       number;   // Price excl. VAT, for conversion tracking
   currency:    string;
-  duration:    { period: number; period_unit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' };   // Billing cycle, same as the price's
+  duration:    { period: number; period_unit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' };   // Billing cycle, same as the price's, for reference only: never send it as subscription_data.duration, which is the subscription's total length
   opensAt?:    string;   // ISO 8601 UTC; checkouts refused before
   closesAt?:   string;   // ISO 8601 UTC; checkouts refused from this instant (omit: always open)
   successPath: string;   // Root-relative
   backPath:    string;   // Root-relative, anchored at the pricing section
 };
+
+// Only used if Airwallex ever refuses a checkout without a subscription length (see /checkout)
+const UNLIMITED_DURATION = { period: 100, period_unit: 'YEAR' };
 
 // Le Challenge des Experts à Haute Valeur: dates in Europe/Paris (CET, UTC+1 after Oct 25).
 // Quarterly from Sat Oct 31 00:00 Paris; everything closes after Mon Nov 2 23:59:59 Paris.
@@ -681,7 +684,9 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
     const { customer, reused } = await findOrCreateCustomer(email, firstName, plan.currency);
     const keepCustomerMetadata = reused && await hasBillingSubscription(String(customer.id));
 
-    const checkout = await airwallex('POST', '/api/v1/billing/billing_checkouts/create', {
+    // subscription_data is required in SUBSCRIPTION mode. Its `duration` is the total length of the subscription,
+    // not the billing cycle (that comes from the price): without one, the subscription renews until cancelled.
+    const createCheckout = (subscriptionData: Record<string, unknown>) => airwallex('POST', '/api/v1/billing/billing_checkouts/create', {
       request_id:                crypto.randomUUID(),
       mode:                      'SUBSCRIPTION',
       legal_entity_id:           process.env.AIRWALLEX_LEGAL_ENTITY_ID,
@@ -690,8 +695,17 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
       success_url:               SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.successPath, fields) : plan.successPath),
       back_url:                  SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.backPath, fields) : plan.backPath),
       line_items:                [plan.priceId, ...(plan.bonusPriceIds || [])].map((id) => ({ price_id: id, quantity: 1 })),
-      subscription_data:         { duration: plan.duration },   // Required in SUBSCRIPTION mode
+      subscription_data:         subscriptionData,
     });
+    let checkout: Record<string, unknown>;
+    try {
+      checkout = await createCheckout({});
+    } catch (e) {
+      // If Airwallex insists on a duration, a sale must not fail: 100 years renews for as long as a customer stays
+      if (!(e instanceof AirwallexError && e.status === 400)) throw e;
+      console.warn('Airwallex refused subscription_data without a duration; retrying with 100 years', JSON.stringify(e.detail));
+      checkout = await createCheckout({ duration: UNLIMITED_DURATION });
+    }
     if (typeof checkout.url !== 'string') throw new AirwallexError('checkout url', 200, { message: 'No url in the checkout response' });
 
     // Links the customer and checkout to the page and campaign; a failure here must not block the sale
