@@ -29,7 +29,7 @@
  *
  * ENDPOINTS (POST, JSON body, JSON response):
  *
- *   /checkout  { plan, page, email, first_name, attribution }
+ *   /checkout  { plan, page, email, first_name, attribution, commitment }
  *              Sends the Userlist event AddToCart, reuses or creates the Billing Customer for the
  *              email and plan currency (email prefilled on the checkout page), then creates a
  *              Billing Checkout in SUBSCRIPTION mode.
@@ -41,7 +41,7 @@
  *              keeps a flag). 200 { completed, plan, value, currency, email, first_name }.
  *
  * ERRORS: { error, code } with code one of
- *   UNKNOWN_PLAN (400), INVALID_EMAIL (400), NOT_OPEN_YET (403),
+ *   UNKNOWN_PLAN (400), INVALID_EMAIL (400), COMMITMENT_REQUIRED (400), NOT_OPEN_YET (403),
  *   OFFER_CLOSED (410: the page redirects to /oto/too-late/), NOT_CONFIGURED (500),
  *   AIRWALLEX_ERROR (502, with step, status, airwallex_code, airwallex_message: the failed call), USERLIST_ERROR (502), FORBIDDEN_ORIGIN (403), NOT_FOUND (404).
  */
@@ -59,6 +59,10 @@ const ATTRIBUTION_FIELDS  = ['referred_by', 'utm_source', 'utm_medium', 'utm_cam
 
 type Plan = {
   priceId:     string;
+  couponId?:   string;   // Airwallex coupon applied to the whole subscription
+  duration?:   { period: number; period_unit: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR' };   // Total length of the subscription, after which payments stop. Never the billing cycle (it comes from the price). Omit: renews until cancelled
+  requiresCommitment?: boolean;   // Refused unless the buyer ticked the 12-month commitment box
+  notifyKind?: string;   // Kind of owner SMS (edge-scripts/owner-notify.ts), 'challenge' by default
   bonusPriceIds?: string[];   // 0 € prices listed under the plan on the checkout (same billing cycle)
   label:       string;   // Shown in Userlist and in the Airwallex metadata
   value:       number;   // Price excl. VAT, for conversion tracking
@@ -85,6 +89,24 @@ const BF_COACHING_QUARTERLY_OPENS_AT = '2026-11-15T23:00:00Z';
 // Coaching Black Friday plans: a late buyer with ?unlockfor=1 can still pay.
 // Keep in sync with data-deadline and the dates written in /4dcm/black-friday/index.html.
 const BF_2026_OPENS_AT = '2026-11-26T23:00:00Z';
+// The yearly and monthly plans never sold: their Airwallex prices were changed and now belong to the Cercle
+// (CERCLE_PRICES). They stay closed, even with ?unlockfor=1, so nobody pays the Cercle price by mistake.
+const BF_2026_RETIRED_AT = '2026-11-30T23:00:00Z';
+
+// Le Cercle des Experts à Haute Valeur (/sparta/le-cercle/): dates in Europe/Paris (CET, UTC+1).
+// Keep in sync with data-switch-at and data-closes-at in the pages.
+const CERCLE_MEMBER_50_CLOSES_AT = '2026-12-31T23:00:00Z';   // -50 % ends after Thu Dec 31 23:59:59
+const CERCLE_MEMBER_CLOSES_AT    = '2027-01-04T23:00:00Z';   // 2026 members: closes after Mon Jan 4 23:59:59
+const CERCLE_CLOSES_AT           = '2027-01-13T23:00:00Z';   // New members: closes after Wed Jan 13 23:59:59
+const CERCLE_PRICES = {
+  yearly:        'pri_sgpdp2jhlhojbennkmf',        // 12 000 € HT every year
+  threePayments: 'pri_sgpd7h8jlhpcomww30a',        // 4 000 € HT every month, stopped by CERCLE_3X_DURATION
+  monthly:       'pri_sgpdblf5lhojbc2cnhv',        // 1 199 € HT every month
+};
+// 3 monthly payments, then the subscription ends: the team creates the renewal by hand a year later
+const CERCLE_3X_DURATION = { period: 3, period_unit: 'MONTH' as const };
+const CERCLE_COUPON_50 = 'coup_sgpdpbcj9hpcoigdmt5';   // -50 % on every payment, redeemable until Dec 31
+const CERCLE_COUPON_25 = 'coup_sgpdpbcj9hpcokt08ag';   // -25 % on every payment, no deadline
 
 const LIVE_PLANS: Record<string, Plan> = {
   'challenge-yearly': {
@@ -310,36 +332,152 @@ const LIVE_PLANS: Record<string, Plan> = {
     backPath:    '/4dcm/black-friday/#prix',
   },
   'bf-cercle-monthly': {
-    priceId:     'pri_sgpdblf5lhojbc2cnhv',   // 399 € HT every 4 weeks
+    priceId:     'RETIRED',   // Was 399 € HT every 4 weeks
     bonusPriceIds: [   // TODO (optional): 0 € prices every 4 weeks, listed under the plan on the checkout
     ],
     label:       'Offre Black Friday 2026 (mensuel)',
     value:       399,
     currency:    'EUR',
     opensAt:     BF_2026_OPENS_AT,
+    closesAt:    BF_2026_RETIRED_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
   },
   'bf-cercle-yearly': {
-    priceId:     'pri_sgpdp2jhlhojbennkmf',   // 3 495 € HT every year
+    priceId:     'RETIRED',   // Was 3 495 € HT every year
     bonusPriceIds: [   // TODO (optional): yearly 0 € prices, listed under the plan on the checkout
     ],
     label:       'Offre Black Friday 2026 (annuel)',
     value:       3495,
     currency:    'EUR',
     opensAt:     BF_2026_OPENS_AT,
+    closesAt:    BF_2026_RETIRED_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
+  },
+  // Le Cercle des Experts à Haute Valeur (/sparta/le-cercle/), dates and prices above. Accepted new members
+  'cercle2027-1x': {
+    priceId:     CERCLE_PRICES.yearly,
+    label:       'Le Cercle des Experts à Haute Valeur (en une fois)',
+    value:       12000,
+    currency:    'EUR',
+    closesAt:    CERCLE_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/inscription/#prix',
+  },
+  'cercle2027-3x': {
+    priceId:     CERCLE_PRICES.threePayments,
+    duration:    CERCLE_3X_DURATION,
+    label:       'Le Cercle des Experts à Haute Valeur (en 3 fois)',
+    value:       4000,
+    currency:    'EUR',
+    closesAt:    CERCLE_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/inscription/#prix',
+  },
+  'cercle2027-mensuel': {
+    priceId:     CERCLE_PRICES.monthly,
+    requiresCommitment: true,
+    label:       'Le Cercle des Experts à Haute Valeur (mensuel)',
+    value:       1199,
+    currency:    'EUR',
+    closesAt:    CERCLE_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/inscription/#prix',
+  },
+  // Members of the 2026 Cercle: same prices, -50 % coupon
+  'cercle2027-membre-50-1x': {
+    priceId:     CERCLE_PRICES.yearly,
+    couponId:    CERCLE_COUPON_50,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -50 %, en une fois)',
+    value:       6000,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_50_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
+  },
+  'cercle2027-membre-50-3x': {
+    priceId:     CERCLE_PRICES.threePayments,
+    couponId:    CERCLE_COUPON_50,
+    duration:    CERCLE_3X_DURATION,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -50 %, en 3 fois)',
+    value:       2000,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_50_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
+  },
+  'cercle2027-membre-50-mensuel': {
+    priceId:     CERCLE_PRICES.monthly,
+    couponId:    CERCLE_COUPON_50,
+    requiresCommitment: true,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -50 %, mensuel)',
+    value:       599.5,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_50_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
+  },
+  // Members of the 2026 Cercle: same prices, -25 % coupon
+  'cercle2027-membre-25-1x': {
+    priceId:     CERCLE_PRICES.yearly,
+    couponId:    CERCLE_COUPON_25,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -25 %, en une fois)',
+    value:       9000,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
+  },
+  'cercle2027-membre-25-3x': {
+    priceId:     CERCLE_PRICES.threePayments,
+    couponId:    CERCLE_COUPON_25,
+    duration:    CERCLE_3X_DURATION,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -25 %, en 3 fois)',
+    value:       3000,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
+  },
+  'cercle2027-membre-25-mensuel': {
+    priceId:     CERCLE_PRICES.monthly,
+    couponId:    CERCLE_COUPON_25,
+    requiresCommitment: true,
+    label:       'Le Cercle des Experts à Haute Valeur (membre 2026, -25 %, mensuel)',
+    value:       899.25,
+    currency:    'EUR',
+    closesAt:    CERCLE_MEMBER_CLOSES_AT,
+    notifyKind:  'cercle',
+    successPath: '/sparta/le-cercle/merci/',
+    backPath:    '/sparta/le-cercle/renouvellement/#prix',
   },
 };
 
 // Sandbox deployment (ENVIRONMENT=SANDBOX): the same plans as LIVE_PLANS (same keys, labels, values and
-// pages), only the price comes from the Airwallex sandbox account, per billing cycle (the last word of the
-// plan key). Sales windows and bonus prices are not copied. To add a cycle, add it here and in LIVE_PLANS.
+// pages), only the price (per billing cycle, the last word of the plan key) and the coupon come from the
+// Airwallex sandbox account. Sales windows and bonus prices are not copied. To add a cycle, add it here and in LIVE_PLANS.
 const SANDBOX_CYCLES: Record<string, { priceId: string }> = {
   yearly:    { priceId: 'pri_sgpvlwl2chnvktri22h' },
   quarterly: { priceId: 'pri_sgpvjhrj5hnvosz9frg' },
   monthly:   { priceId: 'TODO_SANDBOX_MONTHLY_PRICE_ID' },   // TODO: price every 4 weeks in the Airwallex sandbox account
+  '1x':      { priceId: 'pri_sgpvhmc5qhpcor8ro8x' },   // Le Cercle
+  '3x':      { priceId: 'pri_sgpvhmc5qhpcoqjvetc' },
+  mensuel:   { priceId: 'pri_sgpvzfrfwhpcorzu2tx' },
+};
+
+// Live coupon → its equivalent in the Airwallex sandbox account
+const SANDBOX_COUPONS: Record<string, string> = {
+  [CERCLE_COUPON_50]: 'coup_sgpvhmc5qhpcoswhnxu',
+  [CERCLE_COUPON_25]: 'coup_sgpvhmc5qhpcotjmdkb',
 };
 
 const SANDBOX_PLANS: Record<string, Plan> = Object.fromEntries(
@@ -348,6 +486,7 @@ const SANDBOX_PLANS: Record<string, Plan> = Object.fromEntries(
     .map(([key, { bonusPriceIds, opensAt, closesAt, ...plan }]) => [key, {
       ...plan,
       ...SANDBOX_CYCLES[key.split('-').pop() as string],
+      ...(plan.couponId && { couponId: SANDBOX_COUPONS[plan.couponId] }),
     }]),
 );
 
@@ -632,6 +771,7 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
 
   const email = cleanText(fields.email, 254).toLowerCase();
   if (!isValidEmail(email)) return fail('INVALID_EMAIL', 400);
+  if (plan.requiresCommitment && fields.commitment !== true) return fail('COMMITMENT_REQUIRED', 400);
   const firstName   = cleanText(fields.first_name, 100);
   const telephone   = cleanPhone(fields.telephone);
   const page        = cleanSlug(fields.page);
@@ -654,6 +794,7 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
   if (page)      baseMetadata.page = page;
   if (firstName) baseMetadata.first_name = firstName;
   if (telephone) baseMetadata.telephone = telephone;   // Repeated on the Purchase event
+  if (plan.requiresCommitment) baseMetadata.commitment_12_months_accepted_at = new Date().toISOString();   // Proof of consent
   // tid and ref_id: read by the webhook handler for the FirstPromoter sale API, so they come
   // before the rest of the attribution in the fallbacks
   const salesMetadata: Record<string, string> = { ...baseMetadata, ...firstPromoter };
@@ -672,9 +813,10 @@ async function handleCheckout(fields: Record<string, unknown>): Promise<Response
       success_url:               SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.successPath, fields) : plan.successPath),
       back_url:                  SITE_ORIGIN + (SANDBOX ? sandboxUrl(plan.backPath, fields) : plan.backPath),
       line_items:                [plan.priceId, ...(plan.bonusPriceIds || [])].map((id) => ({ price_id: id, quantity: 1 })),
-      // Required in SUBSCRIPTION mode, and empty on purpose: a `duration` here is the subscription's total length
-      // (the billing cycle comes from the price), so without one the subscription renews until cancelled
-      subscription_data:         {},
+      ...(plan.couponId && { discounts: [{ type: 'COUPON', coupon: { id: plan.couponId } }] }),
+      // Required in SUBSCRIPTION mode, even empty. `duration` is the subscription's total length (the billing
+      // cycle comes from the price): without one, the subscription renews until cancelled
+      subscription_data:         plan.duration ? { duration: plan.duration } : {},
     });
     if (typeof checkout.url !== 'string') throw new AirwallexError('checkout url', 200, { message: 'No url in the checkout response' });
 
@@ -730,7 +872,7 @@ async function handlePurchase(fields: Record<string, unknown>): Promise<Response
         subscription_id: cleanText(checkout.subscription_id, 100),
       });
     }
-    await notifyOwner('challenge', firstName, email, telephone);
+    await notifyOwner(plan.notifyKind || 'challenge', firstName, email, telephone);
 
     // customer_id: the page registers it as the FirstPromoter lead uid
     return json({ completed: true, plan: planKey, value: plan.value, currency: plan.currency, email, first_name: firstName,

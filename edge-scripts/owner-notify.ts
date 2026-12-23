@@ -19,6 +19,7 @@
  *   /notify   Called by our other edge scripts, with "Authorization: Bearer OWNER_NOTIFY_SECRET".
  *             JSON body { kind, first_name, email, telephone, attends_masterclass_on }, kind one of:
  *               challenge    Challenge purchase (edge-scripts/airwallex-checkout.ts, /purchase)
+ *               cercle       Cercle purchase (same script)
  *               masterclass  French masterclass registration (edge-scripts/userlist-proxy.ts).
  *                            attends_masterclass_on (ISO 8601, the live session) makes the message say
  *                            "demain, ce jeudi 19 novembre à 20h" the day before and "ce soir (jeudi 19
@@ -55,6 +56,7 @@ const spaced = (name: string) => (name ? ' ' + name : '');
 // Reason shown in the first SMS, after the name and email
 const REASONS: Record<string, string> = {
   challenge:   'achat Challenge',
+  cercle:      'achat Cercle',
   masterclass: 'inscription masterclass',
   trial:       'essai gratuit OneTake',
   purchase:    'achat OneTake',
@@ -66,6 +68,8 @@ type Context = { sessionAt: string; digits: string };
 const MESSAGES: Record<string, (name: string, ctx: Context) => string> = {
   challenge: (name) =>
     `Ici Sébastien, bienvenue dans le Challenge${spaced(name)}! Rejoins le groupe privé sur Telegram: https://www.onetake.ai/challenge/telegram`,
+  cercle: (name) =>
+    `Ici Sébastien, bienvenue dans le Cercle${spaced(name)} ! RDV jeudi 14 janvier à 16h (de Paris) pour la Cérémonie de Bienvenue.`,
   masterclass: (name, ctx) =>
     `Hello${spaced(name)}, ici Sébastien de OneTake!\nRDV ${sessionWhen(ctx.sessionAt)} heure de Paris${localTime(ctx.sessionAt, ctx.digits)} pour la masterclass. Note-le bien stp !\nQuelle est ton activité stp? Quelle est ta clientèle?`,
 };

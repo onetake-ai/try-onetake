@@ -7,18 +7,27 @@
  * - [data-countdown] elements are filled with days, hours, minutes and seconds left.
  * - At the deadline, <html> gets data-offer-state="closed": style.css hides [data-when-open], shows
  *   [data-when-closed], and [data-apply] links stop working.
- * - ?preview_state=closed shows the closed page before the deadline.
+ * - data-switch-at (optional): a first phase before it. data-offer-state is "early" until then, "open"
+ *   after; [data-phase="early|open"] elements show only in their phase, and the countdowns target the end
+ *   of the current phase.
+ * - [data-commitment-for="ID"] checkbox: the payment button #ID stays disabled until it is ticked.
+ * - ?preview_state=early|open|closed shows that state (display only: the edge script keeps the real dates).
  */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   var closesAt = Date.parse(document.currentScript.getAttribute('data-closes-at'));
-  var previewClosed = new URLSearchParams(window.location.search).get('preview_state') === 'closed';
+  var switchAt = Date.parse(document.currentScript.getAttribute('data-switch-at'));   // NaN without a first phase
+  var preview = new URLSearchParams(window.location.search).get('preview_state');
   var UNITS = [['jours', 86400], ['heures', 3600], ['min', 60], ['sec', 1]];
   var timer;
 
-  function isClosed() { return previewClosed || Date.now() >= closesAt; }
+  function currentState() {
+    if (preview === 'closed' || preview === 'open' || (preview === 'early' && switchAt)) return preview;
+    if (Date.now() >= closesAt) return 'closed';
+    return Date.now() < switchAt ? 'early' : 'open';
+  }
 
   function disableLinks() {
     document.querySelectorAll('[data-apply]').forEach(function (link) {
@@ -28,7 +37,9 @@
   }
 
   function tick() {
-    if (isClosed()) {
+    var state = currentState();
+    var previous = root.getAttribute('data-offer-state');
+    if (state === 'closed') {
       // Someone typing in the form at the deadline can finish: closing it would erase their answers
       var active = document.activeElement;
       if (active && active.matches('[data-tally-src]')) return;
@@ -37,7 +48,11 @@
       clearInterval(timer);
       return;
     }
-    var left = Math.max(0, Math.floor((closesAt - Date.now()) / 1000));
+    root.setAttribute('data-offer-state', state);
+    // A payment popup still open on the previous phase's price: start again with the current one
+    if (previous === 'early' && state === 'open' && document.querySelector('.awx-overlay')) window.location.reload();
+    var target = state === 'early' ? switchAt : closesAt;
+    var left = Math.max(0, Math.floor((target - Date.now()) / 1000));
     var values = UNITS.map(function (unit) {
       var value = Math.floor(left / unit[1]);
       left -= value * unit[1];
@@ -60,7 +75,18 @@
     });
   }
 
-  if (isClosed()) root.setAttribute('data-offer-state', 'closed');
+  // The browser may restore a ticked box when the visitor comes back from the payment page
+  function syncCommitments() {
+    document.querySelectorAll('[data-commitment-for]').forEach(function (box) {
+      var button = document.getElementById(box.getAttribute('data-commitment-for'));
+      button.disabled = !box.checked;
+      button.dataset.commitment = box.checked ? 'accepted' : '';
+    });
+  }
+  document.addEventListener('change', syncCommitments);
+  window.addEventListener('pageshow', syncCommitments);
+
+  root.setAttribute('data-offer-state', currentState());
 
   document.addEventListener('DOMContentLoaded', function () {
     timer = setInterval(tick, 1000);
