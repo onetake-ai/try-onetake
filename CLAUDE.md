@@ -185,6 +185,16 @@ For people who were never OneTake customers, or who tried OneTake without stayin
 
 **Thank-you pages:** every Challenge `merci/` page (`noindex`, including `/4dcm/black-friday-coaching/*/merci/` and `/4dcm/black-friday/merci/`) shows the same three steps: welcome survey (`https://onfire.onetake.ai/challenge/bienvenue`; `/4dcm/black-friday/merci/` has its own, `https://onfire.onetake.ai/r/bienvenue-dans-le-cercle`), Telegram group (`https://www.onetake.ai/challenge/telegram`) and the Temps Réel calendar (`https://www.onetake.ai/calendrier-sessions-live`). Keep them in sync.
 
+## Le Cercle des Experts à Haute Valeur (`/sparta/le-cercle/`)
+
+Public sales page of the 12-month group coaching, sold on application (Tally form, then a call). French only (Weglot disabled), styled with `/4dcm/le-challenge/style.css` plus the folder's `style.css` (accent `#E3AE28`; on light backgrounds, text uses the darker `--accent-2` to stay readable).
+
+- **Name:** always "Le Cercle" or "Le Cercle des Experts à Haute Valeur", never followed by a year.
+- **Price:** never shown on this page; the Tally form gives it at the end.
+- **Dates:** applications close after Mon Jan 4, 2027 23:59:59 Paris: `data-closes-at` on the `cercle.js` tag, plus the dates written in the page. At the deadline, `cercle.js` sets `data-offer-state="closed"` on `<html>`: the form, countdowns and floating button give way to the closing message, and `[data-apply]` links stop working. The form stays for a visitor who is typing in it at that moment. `?preview_state=closed` previews it.
+- **Form:** `?email=` and `?prenom=` are added to `data-tally-src` (hidden fields of the form); a value still holding an unrendered Liquid tag is ignored.
+- **Sales video:** none yet; the player markup is commented out in the hero.
+
 ## Embeddable checkout snippet
 
 **Files:** `/assets/checkout/checkout-embed.js`, `/assets/checkout/checkout-embed.css`, `/assets/checkout/checkout-core.js`
