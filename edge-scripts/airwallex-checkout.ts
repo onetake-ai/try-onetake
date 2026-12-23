@@ -89,17 +89,19 @@ const BF_COACHING_QUARTERLY_OPENS_AT = '2026-11-15T23:00:00Z';
 // Coaching Black Friday plans: a late buyer with ?unlockfor=1 can still pay.
 // Keep in sync with data-deadline and the dates written in /4dcm/black-friday/index.html.
 const BF_2026_OPENS_AT = '2026-11-26T23:00:00Z';
+// The yearly and monthly plans never sold: their Airwallex prices were changed and now belong to the Cercle
+// (CERCLE_PRICES). They stay closed, even with ?unlockfor=1, so nobody pays the Cercle price by mistake.
+const BF_2026_RETIRED_AT = '2026-11-30T23:00:00Z';
 
 // Le Cercle des Experts à Haute Valeur (/sparta/le-cercle/): dates in Europe/Paris (CET, UTC+1).
 // Keep in sync with data-switch-at and data-closes-at in the pages.
 const CERCLE_MEMBER_50_CLOSES_AT = '2026-12-31T23:00:00Z';   // -50 % ends after Thu Dec 31 23:59:59
 const CERCLE_MEMBER_CLOSES_AT    = '2027-01-04T23:00:00Z';   // 2026 members: closes after Mon Jan 4 23:59:59
 const CERCLE_CLOSES_AT           = '2027-01-13T23:00:00Z';   // New members: closes after Wed Jan 13 23:59:59
-// TODO: the yearly and monthly prices. Until they are set, Airwallex refuses these checkouts (nobody is charged)
 const CERCLE_PRICES = {
-  yearly:        'TODO_CERCLE_YEARLY_PRICE_ID',    // 12 000 € HT every year
+  yearly:        'pri_sgpdp2jhlhojbennkmf',        // 12 000 € HT every year
   threePayments: 'pri_sgpd7h8jlhpcomww30a',        // 4 000 € HT every month, stopped by CERCLE_3X_DURATION
-  monthly:       'TODO_CERCLE_MONTHLY_PRICE_ID',   // 1 199 € HT every month
+  monthly:       'pri_sgpdblf5lhojbc2cnhv',        // 1 199 € HT every month
 };
 // 3 monthly payments, then the subscription ends: the team creates the renewal by hand a year later
 const CERCLE_3X_DURATION = { period: 3, period_unit: 'MONTH' as const };
@@ -330,24 +332,26 @@ const LIVE_PLANS: Record<string, Plan> = {
     backPath:    '/4dcm/black-friday/#prix',
   },
   'bf-cercle-monthly': {
-    priceId:     'pri_sgpdblf5lhojbc2cnhv',   // 399 € HT every 4 weeks
+    priceId:     'RETIRED',   // Was 399 € HT every 4 weeks
     bonusPriceIds: [   // TODO (optional): 0 € prices every 4 weeks, listed under the plan on the checkout
     ],
     label:       'Offre Black Friday 2026 (mensuel)',
     value:       399,
     currency:    'EUR',
     opensAt:     BF_2026_OPENS_AT,
+    closesAt:    BF_2026_RETIRED_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
   },
   'bf-cercle-yearly': {
-    priceId:     'pri_sgpdp2jhlhojbennkmf',   // 3 495 € HT every year
+    priceId:     'RETIRED',   // Was 3 495 € HT every year
     bonusPriceIds: [   // TODO (optional): yearly 0 € prices, listed under the plan on the checkout
     ],
     label:       'Offre Black Friday 2026 (annuel)',
     value:       3495,
     currency:    'EUR',
     opensAt:     BF_2026_OPENS_AT,
+    closesAt:    BF_2026_RETIRED_AT,
     successPath: '/4dcm/black-friday/merci/',
     backPath:    '/4dcm/black-friday/#prix',
   },
