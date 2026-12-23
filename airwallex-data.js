@@ -135,6 +135,62 @@ window.AIRWALLEX_CONFIG = {
             value: 3495,
             currency: 'EUR',
             priceLabel: '3\u00a0495\u00a0€ HT / an'
+        },
+        // Le Cercle des Experts à Haute Valeur (/sparta/le-cercle/): inscription/ for accepted new members,
+        // renouvellement/ (-membre-) for 2026 members, at -50 % then -25 %. value: the first payment
+        'cercle2027-1x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 12000,
+            currency: 'EUR',
+            priceLabel: '12\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-3x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 4000,
+            currency: 'EUR',
+            priceLabel: '3 × 4\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-mensuel': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 1199,
+            currency: 'EUR',
+            priceLabel: '1\u00a0199\u00a0€ HT / mois pendant 12 mois'
+        },
+        'cercle2027-membre-50-1x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 6000,
+            currency: 'EUR',
+            priceLabel: '6\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-membre-50-3x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 2000,
+            currency: 'EUR',
+            priceLabel: '3 × 2\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-membre-50-mensuel': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 599.5,
+            currency: 'EUR',
+            priceLabel: '599,50\u00a0€ HT / mois pendant 12 mois'
+        },
+        'cercle2027-membre-25-1x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 9000,
+            currency: 'EUR',
+            priceLabel: '9\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-membre-25-3x': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 3000,
+            currency: 'EUR',
+            priceLabel: '3 × 3\u00a0000\u00a0€ HT'
+        },
+        'cercle2027-membre-25-mensuel': {
+            name: 'Le Cercle des Experts à Haute Valeur',
+            value: 899.25,
+            currency: 'EUR',
+            priceLabel: '899,25\u00a0€ HT / mois pendant 12 mois'
         }
     }
 };

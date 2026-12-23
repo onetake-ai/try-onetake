@@ -12,7 +12,7 @@
  *     Asks the edge script whether the checkout started in this browser is paid, then fires
  *     Purchase (AnyTrack, Plausible) once. Resolves with the purchase, or null.
  *
- * Prefill: ?first_name= and ?email= (values still holding a Liquid tag are ignored), then the
+ * Prefill: ?first_name= (or ?prenom=) and ?email= (values still holding a Liquid tag are ignored), then the
  * last values typed on this browser. Attribution: ?ref= and utm_* of the last visit that had any,
  * kept 30 days, plus the AnyTrack click ID. FirstPromoter tid and ref_id (from tools.js) go to the
  * checkout metadata for the webhook handler; the success page registers the FirstPromoter lead
@@ -59,8 +59,8 @@
   function savedLead() {
     var lead = read('localStorage', LEAD_KEY) || {};
     return {
-      first_name: urlValue('first_name') || lead.first_name || '',
-      email:      urlValue('email') || lead.email || '',
+      first_name: urlValue('first_name') || urlValue('prenom') || lead.first_name || '',
+      email:      urlValue('email').replace(/ /g, '+') || lead.email || '',   // An unencoded + reads as a space
       telephone:  (window.oneTakePhoneField && window.oneTakePhoneField.fromUrl()) || lead.telephone || ''
     };
   }
@@ -268,6 +268,7 @@
       var fp = window.oneTakeFirstPromoter;
       var fpSale = !!(fp && fp.canSendReferral());
       post('/checkout', { plan: planKey, page: pageSlug(), email: email, first_name: firstName, telephone: phone.value, attribution: attribution(),
+        commitment: !!trigger && trigger.dataset.commitment === 'accepted',   // 12-month box, see /sparta/le-cercle/cercle.js
         fp_test: query.get('fp_test') || '', unlockfor: query.get('unlockfor') || '',
         tid: fpSale ? fp.tid() : '', ref_id: fpSale ? fp.refId() : '' })
         .then(function (data) {

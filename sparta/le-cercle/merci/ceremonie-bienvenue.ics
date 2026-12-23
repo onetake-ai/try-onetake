@@ -1,0 +1,14 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//OneTake AI//Le Cercle//FR
+BEGIN:VEVENT
+UID:ceremonie-bienvenue-20270114@try.onetake.ai
+DTSTAMP:20261223T120000Z
+DTSTART:20270114T150000Z
+DTEND:20270114T163000Z
+SUMMARY:Cérémonie de Bienvenue du Cercle
+LOCATION:https://onetake.ai/cercle-session-direct
+DESCRIPTION:Rejoins la session Zoom :\n
+ https://onetake.ai/cercle-session-direct
+END:VEVENT
+END:VCALENDAR
