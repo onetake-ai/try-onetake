@@ -46,12 +46,6 @@ footer .logo { color: #FBF7EE; margin-bottom: 32px; }
 
 /* ---------- Long copy ---------- */
 .long-copy h2, .copy h2 { margin-bottom: 32px; }
-.big-quote {
-  max-width: 900px; margin: 56px auto 0; text-align: center;
-  font-family: var(--serif); font-style: italic;
-  font-size: clamp(32px, 4.6vw, 54px); line-height: 1.15;
-}
-.big-quote::after { content: ""; display: block; width: 64px; height: 2px; margin: 28px auto 0; background: var(--accent); }
 .section-head { max-width: 760px; margin-bottom: 48px; }
 .section-head .lead { margin: 24px 0 0; }
 .how-card { border-top: 3px solid var(--accent); }
@@ -85,6 +79,12 @@ footer .logo { color: #FBF7EE; margin-bottom: 32px; }
 .year li::after { content: ""; position: absolute; left: 152px; top: 23px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
 .year .when { font-size: 15px; font-weight: 500; color: var(--accent-2); text-align: right; padding-top: 3px; }
 .year .what { font-family: var(--serif); font-size: 24px; line-height: 1.25; }
+.year summary { display: flex; justify-content: space-between; gap: 16px; cursor: pointer; list-style: none; }
+.year summary::-webkit-details-marker { display: none; }
+.year summary::after { content: "+"; flex-shrink: 0; font-family: var(--sans); font-size: 24px; font-weight: 300; line-height: 30px; color: var(--accent-2); transition: transform .2s; }
+.year details[open] summary::after { transform: rotate(45deg); }
+.year summary:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
+.year details p { font-family: var(--sans); font-size: 16px; line-height: 1.6; color: var(--ink-soft); margin: 8px 40px 8px 0; }
 .year .what span { display: block; font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--ink-soft); margin-top: 4px; }
 @media (max-width: 600px) {
   .year li { grid-template-columns: 1fr; padding: 12px 0 12px 32px; }

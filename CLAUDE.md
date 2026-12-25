@@ -193,7 +193,8 @@ Public sales page of the 12-month group coaching, sold on application (Tally for
 - **Name:** always "Le Cercle" or "Le Cercle des Experts à Haute Valeur", never followed by a year.
 - **Price:** never shown on this page; the Tally form gives it at the end.
 - **Dates:** applications close after Mon Jan 4, 2027 23:59:59 Paris: `data-closes-at` on the `cercle.js` tag, plus the dates written in the page. At the deadline, `cercle.js` sets `data-offer-state="closed"` on `<html>`: the form, countdowns and floating button give way to the closing message, and `[data-apply]` links stop working. The form stays for a visitor who is typing in it at that moment. `?preview_state=closed` previews it.
-- **Form:** `?email=` and `?prenom=` are added to `data-tally-src` (hidden fields of the form); a value still holding an unrendered Liquid tag is ignored.
+- **Form:** `?email=` and `?prenom=` are added to `data-tally-src` (hidden fields of the form, which must have these exact names in Tally); a value still holding an unrendered Liquid tag is ignored. Email links put them before the `#`: `/sparta/le-cercle/?email={{ user.email | url_encode }}&prenom={{ user.first_name | capitalize | url_encode }}#candidature`. Keep `embed=1` in the form URL: on our Tally domain, the iframe is resized to each form page only with it.
+- **Workshop descriptions** (foldable, in the year timeline): copied from `/4dcm/acces-challenge/` and `/4dcm/black-friday/`; the two "Page de Vente & VSL" ones are specific to this page.
 - **Sales video:** none yet; the player markup is commented out in the hero.
 
 ### Private pages (`renouvellement/`, `inscription/`, `merci/`)
@@ -317,6 +318,10 @@ The snippet dynamically loads from `try.onetake.ai`: `pricing-data.js`, `transla
 ### Relationship to app.js
 
 `app.js` (the main signup page controller) also uses `checkout-core.js`. Any page loading `app.js` must load `checkout-core.js` first (see the script order in `index.html`). The embed snippet loads its own dependencies dynamically, so no manual script setup is needed.
+
+## Survey thank-you pages
+
+`/oto/survey-thanks/` (English, translated by Weglot) and `/oto/merci-sondage/` (French, written by hand, Weglot disabled): `noindex`, used as redirects after surveys. Keep their content in sync.
 
 ## Countdown bar
 
