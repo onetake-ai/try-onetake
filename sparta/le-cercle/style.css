@@ -116,7 +116,8 @@ footer .logo { color: #FBF7EE; margin-bottom: 32px; }
 @media (max-width: 600px) { .shield-box { grid-template-columns: 1fr; gap: 16px; padding: 28px 20px; } }
 
 /* ---------- Application form and closed state (data-offer-state="closed" on <html>, see cercle.js) ---------- */
-.form-shell { max-width: 760px; margin: 48px auto 0; }
+/* Full page width: the Cal.com calendar on the last form page needs it to show its columns side by side */
+.form-shell { margin: 48px auto 0; }
 .form-shell iframe { display: block; border: 0; }
 [data-when-closed] { display: none; }
 [data-offer-state="closed"] [data-when-closed] { display: block; }
