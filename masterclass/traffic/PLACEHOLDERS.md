@@ -2,7 +2,7 @@
 
 ## Status: offline
 
-The English funnel is **offline** until the masterclass video is ready: every page redirects to `/instagram/` (`live: false` in `config.js`, handled by `masterclass/live-guard.js`). Preview any page with `?preview=1`.
+The English funnel is **offline** until the masterclass video is ready: every page redirects to `/try-free/` (`live: false` in `config.js`, handled by `masterclass/live-guard.js`). Preview any page with `?preview=1`.
 
 To launch it:
 1. Fill in `masterclassVideo.embedUrl` (and ideally `salesVideo.embedUrl`) in `config.js`.
@@ -18,7 +18,7 @@ All values live in one file: `masterclass/traffic/config.js` (`window.MASTERCLAS
 | Config key | What's needed |
 |---|---|
 | `profiles` | Set: the 8 account screenshots in `/masterclass/images/` (288x640), scrolling under the scan overlay. Add a screenshot there and an entry in `profiles` to show more accounts. |
-| `hostPhoto` | Currently the photo used on `/instagram/` (sebastiennight.com). Replace it if you want a different one (square or 4:5). |
+| `hostPhoto` | Currently the photo used on `/try-free/` (sebastiennight.com). Replace it if you want a different one (square or 4:5). |
 
 ## Page 2: check your inbox + Passe-Passe (`/masterclass/traffic/check-your-inbox/`)
 
@@ -27,7 +27,7 @@ All values live in one file: `masterclass/traffic/config.js` (`window.MASTERCLAS
 | `email.subject` | Set: `{{ user.first_name | capitalize }}: The 100M-Follower Masterclass (Access Link)`. The page shows the visitor's first name in place of the tag. |
 | `email.sender` | Set: `OneTake AI - Sebastien <contact@mail.onetake.ai>`. |
 | `salesVideo.embedUrl` | OneTake player URL of the Passe-Passe sales video (16:9), e.g. `https://my.onetake.ai/xxxx/yyyy/`. |
-| `VIDEO_SLOTS` in `instagram/app.js` | The trial offer under the video repeats `/instagram/`: its feature videos are filled there. |
+| `VIDEO_SLOTS` in `try-free/app.js` | The trial offer under the video repeats `/try-free/`: its feature videos are filled there. |
 
 ## Page 3: watch + offer (`/masterclass/traffic/watch/`)
 

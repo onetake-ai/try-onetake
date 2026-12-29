@@ -8,7 +8,7 @@ window.MASTERCLASS_CONFIG = {
   // The English funnel stays offline until the masterclass video is ready (masterclass/live-guard.js).
   // Set live: true, and remove the noindex tag from /masterclass/traffic/index.html, to launch it.
   live: false,
-  offlineRedirectUrl: '/instagram/',
+  offlineRedirectUrl: '/try-free/',
 
   // Lead capture (Userlist, through the Bunny edge script in /edge-scripts/userlist-proxy.ts)
   proxyUrl: 'https://userlist-proxy-for-tryonetakeai-84nhl.bunny.run/track',
@@ -27,7 +27,7 @@ window.MASTERCLASS_CONFIG = {
     sender: 'OneTake AI - Sebastien <contact@mail.onetake.ai>'
   },
 
-  // Page 2: sales video shown while the visitor waits for the email (the trial offer follows, as on /instagram/)
+  // Page 2: sales video shown while the visitor waits for the email (the trial offer follows, as on /try-free/)
   salesVideo: {
     embedUrl: ''        // TODO(placeholder): OneTake player URL (https://my.onetake.ai/...), 16:9
   },
@@ -74,7 +74,7 @@ window.MASTERCLASS_CONFIG = {
   ],
   scanLabel: 'Analysis in progress',
 
-  // Page 1: host photo (the one used on /instagram/)
+  // Page 1: host photo (the one used on /try-free/)
   hostPhoto: 'https://www.sebastiennight.com/images/press/Sebastien-03-official-sd.jpeg',
 
   messages: {

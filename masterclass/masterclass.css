@@ -1,9 +1,9 @@
 /* Masterclass funnels (/masterclass/traffic/ and /masterclass/trafic/). Mobile first.
-   The French confirmation page also loads /instagram/style.css: only .mc-, .ph, .hl, .footer-inner
+   The French confirmation page also loads /try-free/style.css: only .mc-, .ph, .hl, .footer-inner
    and .pp- rules here may apply to it, so keep generic selectors out of this file's shared part. */
 
 :root {
-  /* Brand colors (same tokens as /styles.css and /instagram/style.css) */
+  /* Brand colors (same tokens as /styles.css and /try-free/style.css) */
   --golden-grass: #E3AE28;
   --golden-grass-dark: #C9951A;
   --golden-grass-tint: #FBF1D9;
@@ -311,7 +311,7 @@
 .mc-tip__icon { flex: 0 0 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--white); box-shadow: var(--shadow-soft); }
 .mc-small { font-size: 14px; text-align: center; color: var(--cedar-muted); }
 
-/* ── French confirmation page (with /instagram/style.css) ────────────── */
+/* ── French confirmation page (with /try-free/style.css) ────────────── */
 
 .pp-top { padding: 16px var(--gutter) 28px; text-align: center; }
 .pp-top__inner { max-width: 640px; margin: 0 auto; display: grid; gap: 12px; }
@@ -360,7 +360,7 @@
   .mc-page .mc-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
   .mc-hero .mc-card { grid-area: form; padding: 24px 22px; }
 
-  /* French confirmation page: the /instagram/ hero holds an H2 here, keep it below the H1 size */
+  /* French confirmation page: the /try-free/ hero holds an H2 here, keep it below the H1 size */
   .pp-page .hero__title { font-size: 32px; line-height: 1.18; }
 
 }
@@ -385,7 +385,7 @@
   .mc-proof-panel { margin: 0; padding: 28px 24px; border-radius: var(--radius-lg); position: sticky; top: 24px; }
 }
 
-/* ── Offer pages (/masterclass/traffic/watch/, /masterclass/trafic/offre/), with /instagram/style.css ── */
+/* ── Offer pages (/masterclass/traffic/watch/, /masterclass/trafic/offre/), with /try-free/style.css ── */
 
 .of-kicker {
   display: inline-block; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px;

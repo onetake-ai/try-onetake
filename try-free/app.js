@@ -1,4 +1,4 @@
-// OneTake AI - Instagram free trial landing page
+// OneTake AI - Free trial landing page
 // Requires: pricing-data.js, translations.js, tracking-params.js, cohort.js,
 //           checkout-core.js, price-localizer.js (see script order in index.html)
 

@@ -4,8 +4,8 @@
  * Masterclass offer pages: /masterclass/traffic/watch/ (English) and /masterclass/trafic/offre/ (French).
  * Load in <head> after config.js, session-date.js, offer-deadline.js and masterclass.js: the deadline
  * check runs right away, so an expired offer redirects before the page shows.
- * The page also loads the /instagram/ scripts at the end of <body> (checkout-core.js, price-localizer.js,
- * instagram/app.js for the shared sections).
+ * The page also loads the /try-free/ scripts at the end of <body> (checkout-core.js, price-localizer.js,
+ * try-free/app.js for the shared sections).
  *
  * Config (MASTERCLASS_CONFIG.offer):
  *   plans               { yearly: '<pricing-data key>', quarterly: '<pricing-data key>' }
@@ -21,7 +21,7 @@
  *
  * URL parameters: first_name, email, telephone, registered_on (English), attends_masterclass_on (French),
  *   offer=1 (show the sales content right away), unlockfor=<anything> (preview: no deadline redirect),
- *   environment=sandbox (Paddle sandbox, as on /instagram/).
+ *   environment=sandbox (Paddle sandbox, as on /try-free/).
  *
  * Markup hooks:
  *   #offerCtaTemplate (<template>) cloned into every [data-offer-cta]: price, countdown, plan selector, button
@@ -134,7 +134,7 @@
     });
   }
 
-  // ── Checkout (Paddle, through checkout-core.js like /instagram/) ────
+  // ── Checkout (Paddle, through checkout-core.js like /try-free/) ────
 
   var isSandbox = window.oneTakeSandbox;
   var state = null;
@@ -153,7 +153,7 @@
   }
 
   function buildState(planKey, buyer) {
-    // Sandbox presets don't list every plan; fall back to the live preset (same as instagram/app.js)
+    // Sandbox presets don't list every plan; fall back to the live preset (same as try-free/app.js)
     var plan = presets()[planKey] || livePresets()[planKey];
     var lead = buyer || window.masterclass.lead();
     return {

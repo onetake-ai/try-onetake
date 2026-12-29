@@ -93,7 +93,7 @@ window.MASTERCLASS_CONFIG = {
   ],
   scanLabel: 'Analyse en cours',
 
-  // Page 1: host photo (the one used on /instagram/)
+  // Page 1: host photo (the one used on /try-free/)
   hostPhoto: 'https://www.sebastiennight.com/images/press/Sebastien-03-official-sd.jpeg',
 
   messages: {
