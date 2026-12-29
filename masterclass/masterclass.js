@@ -117,7 +117,7 @@
   // ── Registration forms ───────────────────────────────────────────────
 
   // Once Userlist has accepted the lead:
-  // - FirstPromoter referral (same call as /instagram/ and the main signup page), so an opt-in
+  // - FirstPromoter referral (same call as /try-free/ and the main signup page), so an opt-in
   //   from an affiliate link (?ref=) counts as that affiliate's lead
   // - Plausible "CompleteRegistration" goal (same name as the Userlist event)
   // - AnyTrack "CompleteRegistration" event, which AnyTrack forwards to Facebook; email and first
@@ -477,7 +477,7 @@
       var value = values[id];
       if (input && value && !/[{}<>]/.test(value) && !input.value) input.value = value;
     });
-    // WhatsApp number given at registration (instagram/app.js turns the field into the picker)
+    // WhatsApp number given at registration (try-free/app.js turns the field into the picker)
     var phone = document.getElementById('telephone');
     var phoneValue = (window.oneTakePhoneField && window.oneTakePhoneField.fromUrl()) || lead.telephone;
     if (phone && phoneValue && !/[{}<>]/.test(phoneValue) && !phone.value && window.oneTakePhoneField) {

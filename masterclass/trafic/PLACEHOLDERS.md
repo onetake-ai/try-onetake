@@ -24,7 +24,7 @@ All values live in one file: `masterclass/trafic/config.js` (`window.MASTERCLASS
 | Config key | What's needed |
 |---|---|
 | `profiles` | Set: the 8 account screenshots in `/masterclass/images/` (288x640), scrolling under the scan overlay. Add a screenshot there and an entry in `profiles` to show more accounts. |
-| `hostPhoto` | Currently the photo used on `/instagram/` (sebastiennight.com). Replace it if you want a different one (square or 4:5). |
+| `hostPhoto` | Currently the photo used on `/try-free/` (sebastiennight.com). Replace it if you want a different one (square or 4:5). |
 
 ## Page 2: vérifiez vos emails (`/masterclass/trafic/verifiez-vos-emails/`)
 
@@ -38,7 +38,7 @@ All values live in one file: `masterclass/trafic/config.js` (`window.MASTERCLASS
 | Config key / file | What's needed |
 |---|---|
 | `passePasseVideo.embedUrl` | OneTake player URL of the Passe-Passe video (16:9). Script to write with the `write-liquidating-offer` skill, "secret weapon" angle. |
-| `VIDEO_SLOTS` in `instagram/app.js` | The feature videos of the trial offer are shared with `/instagram/`: filling them there fills them here too. |
+| `VIDEO_SLOTS` in `try-free/app.js` | The feature videos of the trial offer are shared with `/try-free/`: filling them there fills them here too. |
 
 The headline reads `?first_name=` and the checkout form is pre-filled from `?first_name=` and `?email=`. In the Userlist email, link to:
 `https://try.onetake.ai/masterclass/trafic/confirmation/?first_name={{ user.first_name | capitalize }}&email={{ user.email | url_encode }}`
